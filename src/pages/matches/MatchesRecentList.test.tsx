@@ -73,6 +73,21 @@ describe("matches cursor pagination", () => {
     expect(screen.queryByRole("button", { name: "Next page" })).toBeNull()
   })
 
+  it("fills an incomplete page before advancing past it", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(response(makeMatches(1, 5), 5))
+      .mockResolvedValueOnce(response(makeMatches(6, 30), null)))
+    renderPage()
+
+    await screen.findByText("Match 1")
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }))
+    await screen.findByText("Showing 1 to 10 of 35 entries")
+    expect(screen.getByText("Match 6")).toBeTruthy()
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }))
+    expect(screen.getByText("Match 11")).toBeTruthy()
+  })
+
   it("shows a failed next-page request and retries the same cursor", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(response(makeMatches(1, 30), 30))

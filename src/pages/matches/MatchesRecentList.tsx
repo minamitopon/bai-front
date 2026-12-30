@@ -19,7 +19,7 @@ const MatchesRecentList = () => {
       setCurrentPage(currentPage + 1);
     } else if (hasMore) {
       const count = await loadMore();
-      if (count !== null && matches.length + count > currentPage * 10) setCurrentPage(previous => previous + 1);
+      if (count !== null && matches.length >= currentPage * 10 && matches.length + count > currentPage * 10) setCurrentPage(previous => previous + 1);
     }
   };
 
