@@ -151,6 +151,28 @@ describe("matches cursor pagination", () => {
     expect(screen.getAllByRole("cell", { name: "-" })).toHaveLength(4)
   })
 
+  it("shows placeholders for individual null fields", async () => {
+    const [record] = makeMatches(1, 1)
+    const item = {
+      ...record,
+      match_progress: { ...record.match_progress, round: null, imp_close: null },
+      players: {
+        ...record.players,
+        north_open: null, east_open: null, south_open: null, west_open: null,
+        north_close: null, east_close: null, south_close: null, west_close: null,
+      },
+    }
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [item], next_cursor: null }),
+    }))
+    renderPage()
+
+    await screen.findByText("Match 1")
+    expect(screen.getAllByRole("cell", { name: "-" })).toHaveLength(2)
+    expect(screen.getAllByText("- - -")).toHaveLength(4)
+  })
+
   it("restarts the initial request after StrictMode cleanup", async () => {
     const fetchMock = vi.fn()
       .mockImplementationOnce((_url: string, options: RequestInit) => new Promise((_resolve, reject) => {
