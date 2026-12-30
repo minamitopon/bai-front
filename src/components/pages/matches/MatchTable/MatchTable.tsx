@@ -1,7 +1,8 @@
 import styles from '@/components/pages/matches/MatchTable/MatchTable.module.sass'
+import type { MatchRecord } from '@/contexts/MatchesContext'
 
 interface Props {
-  records: any[]
+  records: MatchRecord[]
 }
 
 const MatchTable = ({ records }: Props) => {
@@ -32,17 +33,27 @@ const MatchTable = ({ records }: Props) => {
           <tr key={record.match.id} className={styles['match-table-row']}>
             <td>{record.match.date}</td>
             <td className={styles['match-table--data-match-name']}>{record.match.name}</td>
-            <td>{record.match_progress.round}</td>
+            <td>{record.match_progress ? record.match_progress.round : '-'}</td>
             <td className={styles['match-table--data-team-one']}>{record.match.team_open}</td>
             <td className={styles['match-table--data-team-two']}>{record.match.team_close}</td>
-            <td>{record.match_progress.imp_open} - {record.match_progress.imp_close}</td>
             <td>
-              <span>{record.players.north_open} - {record.players.south_open}</span><br />
-              <span>{record.players.east_open} - {record.players.west_open}</span>
+              {record.match_progress ? <>{record.match_progress.imp_open} - {record.match_progress.imp_close}</> : '-'}
             </td>
             <td>
-              <span>{record.players.north_close} - {record.players.south_close}</span><br />
-              <span>{record.players.east_close} - {record.players.west_close}</span>
+              {record.players ? (
+                <>
+                  <span>{record.players.north_open} - {record.players.south_open}</span><br />
+                  <span>{record.players.east_open} - {record.players.west_open}</span>
+                </>
+              ) : '-'}
+            </td>
+            <td>
+              {record.players ? (
+                <>
+                  <span>{record.players.north_close} - {record.players.south_close}</span><br />
+                  <span>{record.players.east_close} - {record.players.west_close}</span>
+                </>
+              ) : '-'}
             </td>
             <td>
               <a href="#" className={styles['match-table--data-link']}>View</a> | <a href="#" className={styles['match-table--data-link']}>Download</a>

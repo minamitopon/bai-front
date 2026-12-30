@@ -8,9 +8,12 @@ const makeMatches = (start: number, count: number) =>
   Array.from({ length: count }, (_, index) => {
     const id = start + index
     return {
-      match: { id, name: `Match ${id}`, team_open: "Open", team_close: "Close" },
-      match_progress: { round: "Final", imp_open: 0, imp_close: 0 },
+      match: { id, uuid: `match-${id}`, name: `Match ${id}`, team_open: "Open", team_close: "Close" },
+      match_progress: {
+        id, uuid: `progress-${id}`, round: "Final", start_board: 1, last_board: 16, imp_open: 0, imp_close: 0,
+      },
       players: {
+        id, uuid: `players-${id}`,
         north_open: "N", south_open: "S", east_open: "E", west_open: "W",
         north_close: "N", south_close: "S", east_close: "E", west_close: "W",
       },
@@ -57,6 +60,19 @@ describe("matches cursor pagination", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it("stays on the current page if fetched records only fill it", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(response(makeMatches(1, 5), 5))
+      .mockResolvedValueOnce(response(makeMatches(6, 5), null)))
+    renderPage()
+
+    await screen.findByText("Match 1")
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }))
+    await screen.findByText("Showing 1 to 10 of 10 entries")
+    expect(screen.getByText("Match 10")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull()
+  })
+
   it("shows a failed next-page request and retries the same cursor", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(response(makeMatches(1, 30), 30))
@@ -89,6 +105,35 @@ describe("matches cursor pagination", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     await screen.findByText("Showing 0 to 0 of 0 entries")
     expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it.each([
+    ["an empty item", {}],
+    ["a null item", null],
+    ["a missing relation", { ...makeMatches(1, 1)[0], players: undefined }],
+    ["a mistyped field", { ...makeMatches(1, 1)[0], match_progress: { ...makeMatches(1, 1)[0].match_progress, round: {} } }],
+  ])("rejects a page containing %s and allows retry", async (_label, item) => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ items: [item], next_cursor: null }) })
+      .mockResolvedValueOnce(response(makeMatches(1, 1), null))
+    vi.stubGlobal("fetch", fetchMock)
+    renderPage()
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Invalid matches response")
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+    await screen.findByText("Match 1")
+  })
+
+  it("renders records without match progress or players", async () => {
+    const [record] = makeMatches(1, 1)
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ items: [{ ...record, match_progress: null, players: null }], next_cursor: null }),
+    }))
+    renderPage()
+
+    await screen.findByText("Match 1")
+    expect(screen.getAllByRole("cell", { name: "-" })).toHaveLength(4)
   })
 
   it("restarts the initial request after StrictMode cleanup", async () => {

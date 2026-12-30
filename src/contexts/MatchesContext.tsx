@@ -5,6 +5,7 @@ export interface MatchRecord {
     id: number
     uuid: string
     name: string | null
+    date?: string | null
     team_open: string | null
     team_close: string | null
   }
