@@ -2,6 +2,12 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Matches pagination
+
+The matches page displays 10 records at a time and fetches additional records from `/api/matches` using `next_cursor` when needed. Until the last API page is loaded, the displayed count is a minimum rather than the total. Vite development mode uses the MSW mock for this endpoint.
+
+Run the pagination tests with `npx vitest run --project unit src/pages/matches/MatchesRecentList.test.tsx`.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

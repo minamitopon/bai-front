@@ -11,8 +11,18 @@ export const handlers = [
   http.get('/api/user', () => {
     return HttpResponse.json({ id: 1, name: 'Taro Yamada' })
   }),
-  http.get('/api/matches', () => {
-    return HttpResponse.json(matches)
+  http.get('/api/matches', ({ request }) => {
+    const rawCursor = new URL(request.url).searchParams.get("cursor")
+    const cursor = rawCursor === null ? 0 : Number(rawCursor)
+    if (rawCursor !== null && (!/^\d+$/.test(rawCursor) || !Number.isSafeInteger(cursor) || cursor <= 0)) {
+      return HttpResponse.json({ error: "cursor must be a positive integer" }, { status: 400 })
+    }
+    const remaining = matches.filter(match => match.match.id > cursor)
+    const items = remaining.slice(0, 30)
+    return HttpResponse.json({
+      items,
+      next_cursor: remaining.length > items.length ? items[items.length - 1].match.id : null,
+    })
   }),
   http.post('/api/search', async ({ request }) => {
     const condition = await request.json() as SearchCondition

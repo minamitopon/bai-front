@@ -14,12 +14,13 @@ interface Props {
   disabled?: boolean,
   waiting?: boolean,
   icon?: IconName
+  ariaLabel?: string
   onClick: () => void,
 }
 
 
 const Button = (props: Props) => {
-  const { width = 'auto', height = 'auto', size = 'm', isActive = false, disabled = false, waiting = false, color = 'white', label, icon, onClick } = props
+  const { width = 'auto', height = 'auto', size = 'm', isActive = false, disabled = false, waiting = false, color = 'white', label, icon, ariaLabel, onClick } = props
   const styleObject = useMemo(() => ({
     width,
     height
@@ -43,7 +44,7 @@ const Button = (props: Props) => {
   }
 
   return (
-    <button className={generateClassName(modifireClassObject)} onClick={handleClick} aria-disabled={disabled || waiting} style={styleObject}>
+    <button className={generateClassName(modifireClassObject)} onClick={handleClick} aria-label={ariaLabel} aria-disabled={disabled || waiting} style={styleObject}>
       {icon && <Icon name={icon} size={size} color={iconColor} />}
       <span className={styles[`button--label`]}>{label}</span>
     </button>
