@@ -31,20 +31,20 @@ const SearchResultTable = () => {
           </tr>
         )}
         {results.map((result) => (
-          <tr key={result.match.id} className={styles['search-result-table-row']}>
-            <td>{result.match.date}</td>
-            <td className={styles['search-result-table--data-match-name']}>{result.match.name}</td>
-            <td className={styles['search-result-table--data-team-one']}>{result.match.team_open}</td>
-            <td className={styles['search-result-table--data-team-two']}>{result.match.team_close}</td>
+          <tr key={`${result.match.id}-${result.board_number ?? 'match'}-${result.room ?? 'none'}`} className={styles['search-result-table-row']}>
+            <td>{result.match.date ?? '-'}</td>
+            <td className={styles['search-result-table--data-match-name']}>{result.match.name ?? '-'}</td>
+            <td className={styles['search-result-table--data-team-one']}>{result.match.team_open ?? '-'}</td>
+            <td className={styles['search-result-table--data-team-two']}>{result.match.team_close ?? '-'}</td>
             <td>
-              <span>{result.players.north_open} - {result.players.south_open}</span><br />
-              <span>{result.players.east_open} - {result.players.west_open}</span>
+              <span>{result.players?.north_open ?? '-'} - {result.players?.south_open ?? '-'}</span><br />
+              <span>{result.players?.east_open ?? '-'} - {result.players?.west_open ?? '-'}</span>
             </td>
             <td>
-              <span>{result.players.north_close} - {result.players.south_close}</span><br />
-              <span>{result.players.east_close} - {result.players.west_close}</span>
+              <span>{result.players?.north_close ?? '-'} - {result.players?.south_close ?? '-'}</span><br />
+              <span>{result.players?.east_close ?? '-'} - {result.players?.west_close ?? '-'}</span>
             </td>
-            <td>#</td>
+            <td>{result.board_number ?? '-'}</td>
             <td>
               <a href="#" className={styles['search-result-table--data-link']}>View</a>
             </td>
