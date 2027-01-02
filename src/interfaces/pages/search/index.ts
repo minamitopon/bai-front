@@ -16,28 +16,30 @@ export interface SearchCondition {
 export interface SearchResult {
   match: {
     id: number
-    date: string
-    name: string
-    team_open: string
-    team_close: string
+    date: string | null
+    name: string | null
+    team_open: string | null
+    team_close: string | null
   }
   match_progress: {
     id: number,
     uuid: string,
-    round: string,
-    start_board: number,
-    last_board: number,
-    imp_open: number,
-    imp_close: number,
-  }
+    round: string | null,
+    start_board: number | null,
+    last_board: number | null,
+    imp_open: number | null,
+    imp_close: number | null,
+  } | null
   players: {
-    north_open: string
-    east_open: string
-    south_open: string
-    west_open: string
-    north_close: string
-    east_close: string
-    south_close: string
-    west_close: string
-  }
+    north_open: string | null
+    east_open: string | null
+    south_open: string | null
+    west_open: string | null
+    north_close: string | null
+    east_close: string | null
+    south_close: string | null
+    west_close: string | null
+  } | null
+  board_number: number | null
+  room: "o" | "c" | null
 }
